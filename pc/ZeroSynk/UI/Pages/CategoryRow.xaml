@@ -1,0 +1,28 @@
+<UserControl x:Class="ZeroSynk.UI.Pages.CategoryRow"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Apple-style settings category row: icon tile + label + chevron. -->
+    <Grid x:Name="Root" Margin="16,12" Cursor="Hand" Background="Transparent"
+          MouseLeftButtonUp="OnClick" MouseEnter="OnMouseEnter" MouseLeave="OnMouseLeave">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Width="34" Height="34" CornerRadius="9"
+                Background="{DynamicResource NeutralSoft}">
+            <TextBlock x:Name="IconText" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                       Foreground="{DynamicResource TextPrimary}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
+            <TextBlock x:Name="HeaderText" FontSize="13.5" FontWeight="Medium"
+                       Foreground="{DynamicResource TextPrimary}"/>
+            <TextBlock x:Name="SubText" FontSize="12" Foreground="{DynamicResource TextTertiary}"
+                       Margin="0,3,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+        <TextBlock Grid.Column="2" FontFamily="Segoe MDL2 Assets" FontSize="12" Text="&#xE76C;"
+                   Foreground="{DynamicResource TextTertiary}" VerticalAlignment="Center"
+                   Margin="12,0,0,0"/>
+    </Grid>
+</UserControl>

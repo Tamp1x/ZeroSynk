@@ -2,243 +2,437 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:pages="clr-namespace:ZeroSynk.UI.Pages">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="30,24,30,28">
+    <UserControl.Resources>
+        <!-- Round back button used by every settings sub-screen. -->
+        <Style x:Key="BackBtn" TargetType="Button">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Width="36" Height="36">
+                            <TextBlock Text="&#xE700;" FontFamily="Segoe MDL2 Assets" FontSize="17"
+                                       Foreground="{DynamicResource TextPrimary}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PressedBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer x:Name="RootScroll" VerticalScrollBarVisibility="Auto" Padding="30,24,30,28">
         <StackPanel MaxWidth="760" HorizontalAlignment="Left">
 
-            <TextBlock Text="Настройки" Style="{StaticResource H1}" Margin="0,0,0,20"/>
-
-            <!-- Запуск -->
-            <TextBlock Text="Запуск" Style="{StaticResource SectionHeader}"/>
-            <Border Style="{StaticResource Card}" Padding="0">
-                <StackPanel>
-                    <pages:SettingsRow x:Name="RowAutoStart" Header="Запускать вместе с Windows"
-                                Sub="Тихо стартовать в фоне при входе в систему"
-                                Clicked="OnToggle"/>
-                    <Separator Style="{StaticResource SepStyle}"/>
-                    <pages:SettingsRow x:Name="RowStartMin" Header="Скрывать при запуске"
-                                Sub="Не показывать окно, сразу в трее"
-                                Clicked="OnToggle"/>
-                    <Separator Style="{StaticResource SepStyle}"/>
-                    <pages:SettingsRow x:Name="RowTray" Header="Иконка в трее"
-                                Sub="Выключите — при закрытии окна программа завершится полностью"
-                                Clicked="OnTrayToggle"/>
-                    <Separator Style="{StaticResource SepStyle}"/>
-                    <pages:SettingsRow x:Name="RowMinToTray" Header="Сворачивать в трей"
-                                Sub="Кнопка «—» прячет окно вместо закрытия"
-                                Clicked="OnToggle"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Синхронизация -->
-            <TextBlock Text="Синхронизация" Style="{StaticResource SectionHeader}" Margin="4,12,0,8"/>
-            <Border Style="{StaticResource Card}" Padding="0">
-                <StackPanel>
-                    <pages:SettingsRow x:Name="RowSyncTo" Header="ПК → телефон"
-                                Sub="Текст из буфера Windows уходит на телефон"
-                                Clicked="OnToggle"/>
-                    <Separator Style="{StaticResource SepStyle}"/>
-                    <pages:SettingsRow x:Name="RowSyncFrom" Header="Телефон → ПК"
-                                Sub="Текст с телефона вставляется в буфер Windows"
-                                Clicked="OnToggle"/>
-                    <Separator Style="{StaticResource SepStyle}"/>
-                    <pages:SettingsRow x:Name="RowImages" Header="Картинки из буфера"
-                                Sub="Синхронизировать изображения (до 3 МБ)"
-                                Clicked="OnToggle"/>
-                    <Separator Style="{StaticResource SepStyle}"/>
-                    <pages:SettingsRow x:Name="RowClipFiles" Header="Файлы из буфера"
-                                Sub="Файлы, скопированные в проводнике, уходят на телефон (папки — zip)"
-                                Clicked="OnToggle"/>
-                    <Separator Style="{StaticResource SepStyle}"/>
-                    <pages:SettingsRow x:Name="RowSound" Header="Звук при получении файла"
-                                Sub=""
-                                Clicked="OnToggle"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Медиа и уведомления -->
-            <TextBlock Text="Медиа и уведомления" Style="{StaticResource SectionHeader}" Margin="4,12,0,8"/>
-            <Border Style="{StaticResource Card}" Padding="0">
-                <StackPanel>
-                    <pages:SettingsRow x:Name="RowNotifications" Header="Всплывающие уведомления"
-                                Sub="Полученные файлы и уведомления телефона — в трее или всплывающим окном"
-                                Clicked="OnToggle"/>
-                    <Separator Style="{StaticResource SepStyle}"/>
-                    <pages:SettingsRow x:Name="RowMediaToPhone" Header="Медиа-плеер на телефоне"
-                                Sub="Показывать уведомление-плеер для музыки/видео на ПК (кнопки ⏮ ⏸ ⏭)"
-                                Clicked="OnMediaNotifToggle"/>
-                    <Separator Style="{StaticResource SepStyle}"/>
-                    <pages:SettingsRow x:Name="RowControlPhone" Header="Медиа телефона → ПК"
-                                Sub="Карточка «играет на телефоне» на Главной с кнопками управления и seek"
-                                Clicked="OnMediaNotifToggle"/>
-                    <Separator Style="{StaticResource SepStyle}"/>
-                    <pages:SettingsRow x:Name="RowMirrorPhone" Header="Уведомления телефона → ПК"
-                                Sub="Зеркалить уведомления мессенджеров и других приложений на ПК"
-                                Clicked="OnMediaNotifToggle"/>
-                    <Separator Style="{StaticResource SepStyle}"/>
-                    <pages:SettingsRow x:Name="RowMirrorWin" Header="Уведомления Windows → телефон"
-                                Sub="Показывать уведомления с ПК на телефоне (требуется разрешение Windows)"
-                                Clicked="OnMediaNotifToggle"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Файлы -->
-            <TextBlock Text="Файлы" Style="{StaticResource SectionHeader}" Margin="4,12,0,8"/>
-            <Border Style="{StaticResource Card}">
-                <StackPanel>
-                    <TextBlock Text="Папка сохранения" Style="{StaticResource Body}" FontWeight="SemiBold"/>
-                    <Grid Margin="0,10,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBox x:Name="FolderBox" Grid.Column="0" Style="{StaticResource InputBox}"
-                                 VerticalContentAlignment="Center" IsReadOnly="True" MinHeight="40"/>
-                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Выбрать…"
-                                Margin="10,0,0,0" Click="OnChooseFolder"/>
-                    </Grid>
-                    <pages:SettingsRow x:Name="RowAutoAccept" Header="Принимать файлы автоматически"
-                                Sub="Без подтверждения сохранять в папку"
-                                Clicked="OnToggle" Margin="0,12,0,0"/>
-                    <Separator Style="{StaticResource SepStyle}"/>
-                    <pages:SettingsRow x:Name="RowAutoClean" Header="Очищать старые файлы"
-                                Sub="Удалять только файлы, полученные с телефона — ваши не тронет"
-                                Clicked="OnToggle"/>
-                    <Separator Style="{StaticResource SepStyle}"/>
-                    <StackPanel Margin="16,12,16,4">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Хранить батчей" FontSize="13.5" FontWeight="Medium"
-                                       Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"
-                                       Margin="0,0,16,0"/>
-                            <RadioButton x:Name="KeepB0" Content="0" Style="{StaticResource ThemeRadio}"
-                                         Checked="OnKeepBatchesChanged"/>
-                            <RadioButton x:Name="KeepB1" Content="1" Style="{StaticResource ThemeRadio}"
-                                         Checked="OnKeepBatchesChanged"/>
-                            <RadioButton x:Name="KeepB2" Content="2" Style="{StaticResource ThemeRadio}"
-                                         Checked="OnKeepBatchesChanged"/>
-                            <RadioButton x:Name="KeepB3" Content="3" Style="{StaticResource ThemeRadio}"
-                                         Checked="OnKeepBatchesChanged"/>
-                            <RadioButton x:Name="KeepB5" Content="5" Style="{StaticResource ThemeRadio}"
-                                         Checked="OnKeepBatchesChanged"/>
-                        </StackPanel>
-                        <TextBlock Text="Сколько последних партий полученных файлов оставлять при автоочистке"
-                                   FontSize="12" Foreground="{DynamicResource TextTertiary}"
-                                   Margin="0,4,0,0" TextWrapping="Wrap"/>
+            <!-- ======================= HOME: category list ======================= -->
+            <StackPanel x:Name="HomePanel">
+                <TextBlock Text="Настройки" Style="{StaticResource H1}" Margin="0,0,0,20"/>
+                <Border Style="{StaticResource Card}" Padding="0">
+                    <StackPanel>
+                        <pages:CategoryRow x:Name="CatConnect" Icon="&#xE772;"
+                                           Header="Подключение" Sub="Порт, пароль, пара устройств"
+                                           Tag="connect" Clicked="OnCategory"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <pages:CategoryRow x:Name="CatBuffer" Icon="&#xE77F;"
+                                           Header="Управление буфером" Sub="Текст и картинки между ПК и телефоном"
+                                           Tag="buffer" Clicked="OnCategory"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <pages:CategoryRow x:Name="CatFiles" Icon="&#xE8B7;"
+                                           Header="Файлы" Sub="Папка сохранения, автоприём, очистка"
+                                           Tag="files" Clicked="OnCategory"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <pages:CategoryRow x:Name="CatNotifs" Icon="&#xEA8F;"
+                                           Header="Уведомления" Sub="Зеркало уведомлений в обе стороны"
+                                           Tag="notifs" Clicked="OnCategory"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <pages:CategoryRow x:Name="CatMedia" Icon="&#xE768;"
+                                           Header="Медиа" Sub="Плеер на телефоне и карточка медиа на ПК"
+                                           Tag="media" Clicked="OnCategory"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <pages:CategoryRow x:Name="CatSound" Icon="&#xE767;"
+                                           Header="Звук на ПК" Sub="Звук телефона воспроизводится на ПК"
+                                           Tag="sound" Clicked="OnCategory"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <pages:CategoryRow x:Name="CatSystem" Icon="&#xE713;"
+                                           Header="Система" Sub="Запуск вместе с Windows, трей"
+                                           Tag="system" Clicked="OnCategory"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <pages:CategoryRow x:Name="CatDesign" Icon="&#xE771;"
+                                           Header="Оформление" Sub="Дизайн и тема приложения"
+                                           Tag="design" Clicked="OnCategory"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <pages:CategoryRow x:Name="CatAbout" Icon="&#xE946;"
+                                           Header="О приложении" Sub="Версия, диагностика, обновления"
+                                           Tag="about" Clicked="OnCategory"/>
                     </StackPanel>
-                </StackPanel>
-            </Border>
+                </Border>
+            </StackPanel>
 
-            <!-- Порт -->
-            <TextBlock Text="Сеть" Style="{StaticResource SectionHeader}" Margin="4,12,0,8"/>
-            <Border Style="{StaticResource Card}">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock Text="Порт сервера" Style="{StaticResource Body}" FontWeight="SemiBold"/>
-                            <TextBox x:Name="PortBox" Style="{StaticResource InputBox}" Width="110"
-                                     HorizontalAlignment="Left" Margin="0,10,0,0"
-                                     VerticalContentAlignment="Center" MaxLength="5" MinHeight="40"/>
-                        </StackPanel>
-                        <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="Применить"
-                                VerticalAlignment="Center" Click="OnApplyPort"/>
-                    </Grid>
-                    <TextBlock x:Name="PortHint" Style="{StaticResource Caption}" Margin="0,10,0,0"/>
-                    <Separator Style="{StaticResource SepStyle}" Margin="0,14,0,4"/>
-                    <TextBlock Text="Пароль на передачу" Style="{StaticResource Body}" FontWeight="SemiBold"/>
-                    <TextBlock Text="Пусто — пароль не требуется. Если задан, запросы с чужого токеном не пройдут: телефон должен ввести этот пароль в своих настройках."
-                               Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                    <Grid Margin="0,10,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <!-- Masked PasswordBox by default; the eye swaps in a plain TextBox. -->
-                        <Grid Grid.Column="0">
-                            <PasswordBox x:Name="PwBox" Style="{StaticResource InputBoxPw}"
-                                         VerticalContentAlignment="Center" MinHeight="40" MaxLength="64"
-                                         Padding="12,9,44,9" HorizontalAlignment="Stretch"/>
-                            <TextBox x:Name="PwPlainBox" Style="{StaticResource InputBox}"
-                                     VerticalContentAlignment="Center" MinHeight="40" MaxLength="64"
-                                     Padding="12,9,44,9" HorizontalAlignment="Stretch" Visibility="Collapsed"/>
-                            <ToggleButton x:Name="PwEye" Click="OnTogglePwVisibility"
-                                          HorizontalAlignment="Right" VerticalAlignment="Center"
-                                          Margin="0,0,6,0" Width="32" Height="32"
-                                          Background="Transparent" BorderThickness="0"
-                                          Cursor="Hand" Focusable="False" ToolTip="Показать/скрыть пароль">
-                                <Viewbox Width="20" Height="20" Stretch="Uniform">
-                                    <Canvas Width="24" Height="24">
-                                        <Path Data="M1,12 C4,6.5 7.7,4.5 12,4.5 C16.3,4.5 20,6.5 23,12 C20,17.5 16.3,19.5 12,19.5 C7.7,19.5 4,17.5 1,12 Z"
-                                              Stroke="{DynamicResource TextTertiary}" StrokeThickness="1.6"
-                                              StrokeLineJoin="Round" Fill="Transparent"/>
-                                        <Ellipse Canvas.Left="8.8" Canvas.Top="8.8" Width="6.4" Height="6.4"
-                                                 Fill="{DynamicResource TextTertiary}"/>
-                                        <Line x:Name="PwEyeSlash" X1="4" Y1="20" X2="20" Y2="4"
-                                              Stroke="{DynamicResource TextTertiary}" StrokeThickness="1.8"
-                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                              Visibility="Collapsed"/>
-                                    </Canvas>
-                                </Viewbox>
-                            </ToggleButton>
+            <!-- ======================= Подключение ======================= -->
+            <StackPanel x:Name="PanelConnect" Visibility="Collapsed">
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Style="{StaticResource BackBtn}" Click="OnBack" ToolTip="Назад"/>
+                    <TextBlock Grid.Column="1" Text="Подключение" Style="{StaticResource H1}"
+                               Margin="12,0,0,0" VerticalAlignment="Center"/>
+                </Grid>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Порт сервера" Style="{StaticResource Body}" FontWeight="SemiBold"/>
+                                <TextBox x:Name="PortBox" Style="{StaticResource InputBox}" Width="110"
+                                         HorizontalAlignment="Left" Margin="0,10,0,0"
+                                         VerticalContentAlignment="Center" MaxLength="5" MinHeight="40"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="Применить"
+                                    VerticalAlignment="Center" Click="OnApplyPort"/>
                         </Grid>
-                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Сохранить"
-                                Margin="10,0,0,0" Click="OnApplyPassword"/>
-                    </Grid>
-                    <TextBlock x:Name="PasswordHint" Style="{StaticResource Caption}" Margin="0,8,0,0"/>
-                </StackPanel>
-            </Border>
+                        <TextBlock x:Name="PortHint" Style="{StaticResource Caption}" Margin="0,10,0,0"/>
+                        <Separator Style="{StaticResource SepStyle}" Margin="0,14,0,4"/>
+                        <TextBlock Text="Пароль на передачу" Style="{StaticResource Body}" FontWeight="SemiBold"/>
+                        <TextBlock Text="Пусто — пароль не требуется. Если задан, запросы с чужим токеном не пройдут: телефон должен ввести этот пароль в своих настройках."
+                                   Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <!-- Masked PasswordBox by default; the eye swaps in a plain TextBox. -->
+                            <Grid Grid.Column="0">
+                                <PasswordBox x:Name="PwBox" Style="{StaticResource InputBoxPw}"
+                                             VerticalContentAlignment="Center" MinHeight="40" MaxLength="64"
+                                             Padding="12,9,44,9" HorizontalAlignment="Stretch"/>
+                                <TextBox x:Name="PwPlainBox" Style="{StaticResource InputBox}"
+                                         VerticalContentAlignment="Center" MinHeight="40" MaxLength="64"
+                                         Padding="12,9,44,9" HorizontalAlignment="Stretch" Visibility="Collapsed"/>
+                                <ToggleButton x:Name="PwEye" Click="OnTogglePwVisibility"
+                                              HorizontalAlignment="Right" VerticalAlignment="Center"
+                                              Margin="0,0,6,0" Width="32" Height="32"
+                                              Background="Transparent" BorderThickness="0"
+                                              Cursor="Hand" Focusable="False" ToolTip="Показать/скрыть пароль">
+                                    <Viewbox Width="20" Height="20" Stretch="Uniform">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Data="M1,12 C4,6.5 7.7,4.5 12,4.5 C16.3,4.5 20,6.5 23,12 C20,17.5 16.3,19.5 12,19.5 C7.7,19.5 4,17.5 1,12 Z"
+                                                  Stroke="{DynamicResource TextTertiary}" StrokeThickness="1.6"
+                                                  StrokeLineJoin="Round" Fill="Transparent"/>
+                                            <Ellipse Canvas.Left="8.8" Canvas.Top="8.8" Width="6.4" Height="6.4"
+                                                     Fill="{DynamicResource TextTertiary}"/>
+                                            <Line x:Name="PwEyeSlash" X1="4" Y1="20" X2="20" Y2="4"
+                                                  Stroke="{DynamicResource TextTertiary}" StrokeThickness="1.8"
+                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                  Visibility="Collapsed"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                </ToggleButton>
+                            </Grid>
+                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Сохранить"
+                                    Margin="10,0,0,0" Click="OnApplyPassword"/>
+                        </Grid>
+                        <TextBlock x:Name="PasswordHint" Style="{StaticResource Caption}" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
 
-            <!-- Внешний вид -->
-            <TextBlock Text="Внешний вид" Style="{StaticResource SectionHeader}" Margin="4,12,0,8"/>
-            <Border Style="{StaticResource Card}">
-                <StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Дизайн" Style="{StaticResource Body}" FontWeight="SemiBold"
-                                   VerticalAlignment="Center" Margin="0,0,16,0"/>
-                        <RadioButton x:Name="DesignZero" Content="Zero" Style="{StaticResource ThemeRadio}"
-                                     Checked="OnDesignChanged" IsChecked="True"/>
-                        <RadioButton x:Name="DesignOnyx" Content="Onyx" Style="{StaticResource ThemeRadio}"
-                                     Checked="OnDesignChanged"/>
-                        <RadioButton x:Name="DesignEclipx" Content="Eclipx" Style="{StaticResource ThemeRadio}"
-                                     Checked="OnDesignChanged"/>
+            <!-- ======================= Управление буфером ======================= -->
+            <StackPanel x:Name="PanelBuffer" Visibility="Collapsed">
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Style="{StaticResource BackBtn}" Click="OnBack" ToolTip="Назад"/>
+                    <TextBlock Grid.Column="1" Text="Управление буфером" Style="{StaticResource H1}"
+                               Margin="12,0,0,0" VerticalAlignment="Center"/>
+                </Grid>
+                <Border Style="{StaticResource Card}" Padding="0">
+                    <StackPanel>
+                        <pages:SettingsRow x:Name="RowSyncTo" Header="ПК → телефон"
+                                    Sub="Текст из буфера Windows уходит на телефон"
+                                    Clicked="OnToggle"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <pages:SettingsRow x:Name="RowSyncFrom" Header="Телефон → ПК"
+                                    Sub="Текст с телефона вставляется в буфер Windows"
+                                    Clicked="OnToggle"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <pages:SettingsRow x:Name="RowImages" Header="Картинки из буфера"
+                                    Sub="Синхронизировать изображения (до 3 МБ)"
+                                    Clicked="OnToggle"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <pages:SettingsRow x:Name="RowClipFiles" Header="Файлы из буфера"
+                                    Sub="Файлы, скопированные в проводнике, уходят на телефон (папки — zip)"
+                                    Clicked="OnToggle"/>
                     </StackPanel>
-                    <TextBlock Style="{StaticResource Caption}" Margin="46,2,18,0"
-                               Text="Меняет оформление на всех подключённых устройствах — на ПК и на телефоне."/>
-                    <Separator Style="{StaticResource SepStyle}" Margin="0,12,0,4"/>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Тема" Style="{StaticResource Body}" FontWeight="SemiBold"
-                                   VerticalAlignment="Center" Margin="0,0,16,0"/>
-                        <RadioButton x:Name="ThemeSystem" Content="Системная" Style="{StaticResource ThemeRadio}"
-                                     Checked="OnThemeChanged" IsChecked="True"/>
-                        <RadioButton x:Name="ThemeLight" Content="Светлая" Style="{StaticResource ThemeRadio}"
-                                     Checked="OnThemeChanged"/>
-                        <RadioButton x:Name="ThemeDark" Content="Тёмная" Style="{StaticResource ThemeRadio}"
-                                     Checked="OnThemeChanged"/>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
+                </Border>
+            </StackPanel>
 
-            <!-- О программе -->
-            <TextBlock Text="О программе" Style="{StaticResource SectionHeader}" Margin="4,12,0,8"/>
-            <Border Style="{StaticResource Card}">
-                <StackPanel>
-                    <TextBlock x:Name="AboutTitle" Text="ZeroSynk 1.7.0" Style="{StaticResource H2}"/>
-                    <TextBlock Style="{StaticResource Caption}" Margin="0,6,0,0"
-                               Text="Синхронизация буфера обмена и файлов по локальной сети/Tailscale. Трафик шифруется Tailscale, авторизация — токеном."/>
-                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-                        <Button Style="{StaticResource SecondaryButton}" Content="Диагностика"
-                                Click="OnDiagnostics" Margin="0,0,10,0"/>
-                        <Button Style="{StaticResource SecondaryButton}" Content="Релизы / обновления"
-                                Click="OnOpenReleases" Margin="0,0,10,0"/>
-                        <Button Style="{StaticResource SecondaryButton}" Content="Копировать токен"
-                                Click="OnCopyToken" Margin="0,0,10,0"/>
-                        <Button Style="{StaticResource SecondaryButton}" Content="Сбросить пару"
-                                Click="OnResetPair"/>
+            <!-- ======================= Файлы ======================= -->
+            <StackPanel x:Name="PanelFiles" Visibility="Collapsed">
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Style="{StaticResource BackBtn}" Click="OnBack" ToolTip="Назад"/>
+                    <TextBlock Grid.Column="1" Text="Файлы" Style="{StaticResource H1}"
+                               Margin="12,0,0,0" VerticalAlignment="Center"/>
+                </Grid>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Папка сохранения" Style="{StaticResource Body}" FontWeight="SemiBold"/>
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="FolderBox" Grid.Column="0" Style="{StaticResource InputBox}"
+                                     VerticalContentAlignment="Center" IsReadOnly="True" MinHeight="40"/>
+                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Выбрать…"
+                                    Margin="10,0,0,0" Click="OnChooseFolder"/>
+                        </Grid>
+                        <pages:SettingsRow x:Name="RowAutoAccept" Header="Принимать файлы автоматически"
+                                    Sub="Без подтверждения сохранять в папку"
+                                    Clicked="OnToggle" Margin="0,12,0,0"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <pages:SettingsRow x:Name="RowAutoClean" Header="Очищать старые файлы"
+                                    Sub="Удалять только файлы, полученные с телефона — ваши не тронет"
+                                    Clicked="OnToggle"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <pages:SettingsRow x:Name="RowSound" Header="Звук при получении файла"
+                                    Sub=""
+                                    Clicked="OnToggle"/>
+                        <StackPanel Margin="16,12,16,4">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Хранить батчей" FontSize="13.5" FontWeight="Medium"
+                                           Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"
+                                           Margin="0,0,16,0"/>
+                                <RadioButton x:Name="KeepB0" Content="0" Style="{StaticResource ThemeRadio}"
+                                             Checked="OnKeepBatchesChanged"/>
+                                <RadioButton x:Name="KeepB1" Content="1" Style="{StaticResource ThemeRadio}"
+                                             Checked="OnKeepBatchesChanged"/>
+                                <RadioButton x:Name="KeepB2" Content="2" Style="{StaticResource ThemeRadio}"
+                                             Checked="OnKeepBatchesChanged"/>
+                                <RadioButton x:Name="KeepB3" Content="3" Style="{StaticResource ThemeRadio}"
+                                             Checked="OnKeepBatchesChanged"/>
+                                <RadioButton x:Name="KeepB5" Content="5" Style="{StaticResource ThemeRadio}"
+                                             Checked="OnKeepBatchesChanged"/>
+                            </StackPanel>
+                            <TextBlock Text="Сколько последних партий полученных файлов оставлять при автоочистке"
+                                       FontSize="12" Foreground="{DynamicResource TextTertiary}"
+                                       Margin="0,4,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
-            </Border>
+                </Border>
+            </StackPanel>
+
+            <!-- ======================= Уведомления ======================= -->
+            <StackPanel x:Name="PanelNotifs" Visibility="Collapsed">
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Style="{StaticResource BackBtn}" Click="OnBack" ToolTip="Назад"/>
+                    <TextBlock Grid.Column="1" Text="Уведомления" Style="{StaticResource H1}"
+                               Margin="12,0,0,0" VerticalAlignment="Center"/>
+                </Grid>
+                <Border Style="{StaticResource Card}" Padding="0">
+                    <StackPanel>
+                        <pages:SettingsRow x:Name="RowNotifications" Header="Всплывающие уведомления"
+                                    Sub="Полученные файлы и уведомления телефона — в трее или всплывающим окном"
+                                    Clicked="OnToggle"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <pages:SettingsRow x:Name="RowMirrorPhone" Header="Уведомления телефона → ПК"
+                                    Sub="Зеркалить уведомления мессенджеров и других приложений на ПК"
+                                    Clicked="OnMediaNotifToggle"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <pages:SettingsRow x:Name="RowMirrorWin" Header="Уведомления Windows → телефон"
+                                    Sub="Показывать уведомления с ПК на телефоне (требуется разрешение Windows)"
+                                    Clicked="OnMediaNotifToggle"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <StackPanel Margin="16,12,16,14">
+                            <TextBlock Text="Доступ к уведомлениям Windows"
+                                       Style="{StaticResource Body}" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="NotifAccessHint" Style="{StaticResource Caption}"
+                                       Margin="0,4,0,0" TextWrapping="Wrap"
+                                       Text="Один раз разрешите системе доступ — и уведомления Windows начнут приходить на телефон."/>
+                            <Button x:Name="WinAccessBtn" Style="{StaticResource SecondaryButton}"
+                                    Content="Разрешить доступ" Click="OnRequestWinAccess"
+                                    Margin="0,10,0,0" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- ======================= Медиа ======================= -->
+            <StackPanel x:Name="PanelMedia" Visibility="Collapsed">
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Style="{StaticResource BackBtn}" Click="OnBack" ToolTip="Назад"/>
+                    <TextBlock Grid.Column="1" Text="Медиа" Style="{StaticResource H1}"
+                               Margin="12,0,0,0" VerticalAlignment="Center"/>
+                </Grid>
+                <Border Style="{StaticResource Card}" Padding="0">
+                    <StackPanel>
+                        <pages:SettingsRow x:Name="RowMediaToPhone" Header="Медиа-плеер на телефоне"
+                                    Sub="Показывать уведомление-плеер для музыки/видео на ПК (кнопки ⏮ ⏸ ⏭)"
+                                    Clicked="OnMediaNotifToggle"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <pages:SettingsRow x:Name="RowControlPhone" Header="Медиа телефона → ПК"
+                                    Sub="Карточка «играет на телефоне» на Главной с кнопками управления и seek"
+                                    Clicked="OnMediaNotifToggle"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- ======================= Звук на ПК ======================= -->
+            <StackPanel x:Name="PanelSound" Visibility="Collapsed">
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Style="{StaticResource BackBtn}" Click="OnBack" ToolTip="Назад"/>
+                    <TextBlock Grid.Column="1" Text="Звук на ПК" Style="{StaticResource H1}"
+                               Margin="12,0,0,0" VerticalAlignment="Center"/>
+                </Grid>
+                <Border Style="{StaticResource Card}" Padding="0">
+                    <StackPanel>
+                        <pages:SettingsRow x:Name="RowAudioFromPhone" Header="Звук телефона на ПК"
+                                    Sub="Музыка, видео и звуки приложений телефона играют через колонки/наушники ПК"
+                                    Clicked="OnAudioToggle"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <StackPanel Margin="16,12,16,14">
+                            <TextBlock x:Name="AudioStatusHint" Style="{StaticResource Caption}" TextWrapping="Wrap"
+                                       Text="Телефон передаёт звук по локальной сети, когда на нём включён пункт «Передавать звук на ПК» (Android спросит разрешение на захват звука)."/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- ======================= Система ======================= -->
+            <StackPanel x:Name="PanelSystem" Visibility="Collapsed">
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Style="{StaticResource BackBtn}" Click="OnBack" ToolTip="Назад"/>
+                    <TextBlock Grid.Column="1" Text="Система" Style="{StaticResource H1}"
+                               Margin="12,0,0,0" VerticalAlignment="Center"/>
+                </Grid>
+                <Border Style="{StaticResource Card}" Padding="0">
+                    <StackPanel>
+                        <pages:SettingsRow x:Name="RowAutoStart" Header="Запускать вместе с Windows"
+                                    Sub="Тихо стартовать в фоне при входе в систему"
+                                    Clicked="OnToggle"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <pages:SettingsRow x:Name="RowStartMin" Header="Скрывать при запуске"
+                                    Sub="Не показывать окно, сразу в трее"
+                                    Clicked="OnToggle"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <pages:SettingsRow x:Name="RowTray" Header="Иконка в трее"
+                                    Sub="Выключите — при закрытии окна программа завершится полностью"
+                                    Clicked="OnTrayToggle"/>
+                        <Separator Style="{StaticResource SepStyle}"/>
+                        <pages:SettingsRow x:Name="RowMinToTray" Header="Сворачивать в трей"
+                                    Sub="Кнопка «—» прячет окно вместо закрытия"
+                                    Clicked="OnToggle"/>
+                        <TextBlock x:Name="SystemHint" Style="{StaticResource Caption}"
+                                   Margin="16,8,16,12" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- ======================= Оформление ======================= -->
+            <StackPanel x:Name="PanelDesign" Visibility="Collapsed">
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Style="{StaticResource BackBtn}" Click="OnBack" ToolTip="Назад"/>
+                    <TextBlock Grid.Column="1" Text="Оформление" Style="{StaticResource H1}"
+                               Margin="12,0,0,0" VerticalAlignment="Center"/>
+                </Grid>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Дизайн" Style="{StaticResource Body}" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" Margin="0,0,16,0"/>
+                            <RadioButton x:Name="DesignZero" Content="Zero" Style="{StaticResource ThemeRadio}"
+                                         Checked="OnDesignChanged" IsChecked="True"/>
+                            <RadioButton x:Name="DesignOnyx" Content="Onyx" Style="{StaticResource ThemeRadio}"
+                                         Checked="OnDesignChanged"/>
+                            <RadioButton x:Name="DesignEclipx" Content="Eclipx" Style="{StaticResource ThemeRadio}"
+                                         Checked="OnDesignChanged"/>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Caption}" Margin="46,2,18,0"
+                                   Text="Меняет оформление на всех подключённых устройствах — на ПК и на телефоне."/>
+                        <Separator Style="{StaticResource SepStyle}" Margin="0,12,0,4"/>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Тема" Style="{StaticResource Body}" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" Margin="0,0,16,0"/>
+                            <RadioButton x:Name="ThemeSystem" Content="Системная" Style="{StaticResource ThemeRadio}"
+                                         Checked="OnThemeChanged" IsChecked="True"/>
+                            <RadioButton x:Name="ThemeLight" Content="Светлая" Style="{StaticResource ThemeRadio}"
+                                         Checked="OnThemeChanged"/>
+                            <RadioButton x:Name="ThemeDark" Content="Тёмная" Style="{StaticResource ThemeRadio}"
+                                         Checked="OnThemeChanged"/>
+                        </StackPanel>
+                        <TextBlock x:Name="DesignHint" Style="{StaticResource Caption}"
+                                   Margin="0,10,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- ======================= О приложении ======================= -->
+            <StackPanel x:Name="PanelAbout" Visibility="Collapsed">
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Style="{StaticResource BackBtn}" Click="OnBack" ToolTip="Назад"/>
+                    <TextBlock Grid.Column="1" Text="О приложении" Style="{StaticResource H1}"
+                               Margin="12,0,0,0" VerticalAlignment="Center"/>
+                </Grid>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock x:Name="AboutTitle" Text="ZeroSynk 1.8.0" Style="{StaticResource H2}"/>
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,6,0,0"
+                                   Text="Синхронизация буфера обмена и файлов по локальной сети/Tailscale, зеркало уведомлений и звук телефона на ПК. Трафик шифруется Tailscale, авторизация — токеном."/>
+                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                            <Button Style="{StaticResource SecondaryButton}" Content="Диагностика"
+                                    Click="OnDiagnostics" Margin="0,0,10,0"/>
+                            <Button Style="{StaticResource SecondaryButton}" Content="Релизы / обновления"
+                                    Click="OnOpenReleases" Margin="0,0,10,0"/>
+                            <Button Style="{StaticResource SecondaryButton}" Content="Копировать токен"
+                                    Click="OnCopyToken" Margin="0,0,10,0"/>
+                            <Button Style="{StaticResource SecondaryButton}" Content="Сбросить пару"
+                                    Click="OnResetPair"/>
+                        </StackPanel>
+                        <TextBlock x:Name="AboutHint" Style="{StaticResource Caption}"
+                                   Margin="0,10,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
 
             <TextBlock Height="8"/>
 

@@ -24,6 +24,8 @@ data class WsMessage(
     val fileName: String? = null,
     val fileSize: Long? = null,
     val state: String? = null,
+    // audio streaming (phone -> PC): PCM16 mono format announced before binary frames
+    val sampleRate: Int? = null,
     val title: String? = null,
     val artist: String? = null,
     val app: String? = null,
@@ -180,6 +182,11 @@ object Protocol {
     )
 
     fun status(state: String) = WsMessage(type = "status", state = state, ts = now())
+
+    /** Announces the PCM16 mono stream format right before binary frames start. */
+    fun audioCfg(sampleRate: Int) = WsMessage(
+        type = "audioCfg", sampleRate = sampleRate, ts = now(),
+    )
 
     fun design(design: String) = WsMessage(type = "design", design = design, ts = now())
 

@@ -29,6 +29,8 @@ public sealed class AppSettings
     public bool MediaToPhone { get; set; } = true;
     /// <summary>Show what the phone is playing on the PC and control it (reverse media).</summary>
     public bool ControlPhoneMedia { get; set; } = true;
+    /// <summary>Play the phone's sound (media, calls, notifications) on this PC.</summary>
+    public bool AudioFromPhone { get; set; } = true;
 
     /// <summary>Delete previously received files when a new batch arrives.</summary>
     public bool AutoCleanReceived { get; set; } = true;

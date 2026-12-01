@@ -44,6 +44,9 @@ public sealed class SyncServer : IAsyncDisposable
     public event Action<WsMessage, string>? ServerInitiated; // internal: PC -> phone pushes
     public event Action<string>? ProtocolWarning;      // phone reported an incompatible proto version
 
+    /// <summary>Plays the phone's sound on this PC (phone -> PC audio streaming).</summary>
+    public AudioBridge Audio { get; } = new();
+
     public bool IsRunning => _app != null;
     public bool IsPaused { get => _paused; set => _paused = value; }
     public int BoundPort { get; private set; }
@@ -346,6 +349,7 @@ public sealed class SyncServer : IAsyncDisposable
             finally
             {
                 _clients.TryRemove(conn.Id, out _);
+                Audio.OnClientDisconnected();
                 Log?.Invoke($"WS disconnected: {conn.Id}");
                 ClientDisconnected?.Invoke(conn.Id);
             }
@@ -384,6 +388,19 @@ public sealed class SyncServer : IAsyncDisposable
                 ms.Write(buffer, 0, result.Count);
             } while (!result.EndOfMessage);
 
+            conn.LastSeen = DateTime.UtcNow;
+
+            // Binary frames are raw PCM16 audio from the phone (see AudioBridge).
+            if (result.MessageType == System.Net.WebSockets.WebSocketMessageType.Binary)
+            {
+                if (ms.Length <= 8 * 1024 * 1024)
+                {
+                    var pcm = ms.GetBuffer();
+                    Audio.Write(pcm, 0, (int)ms.Length);
+                }
+                continue;
+            }
+
             if (ms.Length > 8 * 1024 * 1024)
             {
                 Log?.Invoke($"Message too large from {conn.Id}, closing");
@@ -394,8 +411,6 @@ public sealed class SyncServer : IAsyncDisposable
             var text = Encoding.UTF8.GetString(ms.GetBuffer(), 0, (int)ms.Length);
             var msg = Protocol.Parse(text);
             if (msg == null) continue;
-
-            conn.LastSeen = DateTime.UtcNow;
 
             switch (msg.Type)
             {
@@ -427,6 +442,8 @@ public sealed class SyncServer : IAsyncDisposable
                         Design = settings.Design,
                         Proto = Protocol.Version,
                     });
+                    // Tell the phone whether it should mute itself: we play its sound.
+                    await SendAsync(conn, WsMessage.AudioState(settings.AudioFromPhone && settings.SyncEnabled));
                     if (_mediaState != null)
                         await SendAsync(conn, WithCachedCover(_mediaState));
                     // Sync is off on the PC — say so right away, otherwise a phone that
@@ -463,6 +480,14 @@ public sealed class SyncServer : IAsyncDisposable
                 case "design":
                     // Design switches must apply even while sync is paused.
                     DesignReceived?.Invoke(msg);
+                    break;
+
+                case "audioCfg":
+                    // Phone announces its PCM stream format before it starts sending bytes.
+                    if (msg.SampleRate is int sr && Audio.Configure(sr))
+                        Log?.Invoke($"Audio stream configured: {sr} Hz");
+                    else
+                        Log?.Invoke($"Audio stream rejected: {msg.SampleRate?.ToString() ?? "?"} Hz");
                     break;
 
                 default:

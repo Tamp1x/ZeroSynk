@@ -159,6 +159,12 @@
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
 
+        <!-- Phone sound → PC: user-consented playback capture (API 29+). -->
+        <service
+            android:name=".audio.AudioStreamService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+
         <receiver
             android:name=".receiver.BootReceiver"
             android:exported="true">

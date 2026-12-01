@@ -54,6 +54,7 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
+import okio.ByteString.Companion.toByteString
 import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlin.math.min
@@ -199,6 +200,7 @@ class SyncService : Service() {
                     try { ws?.close(1000, "stopped") } catch (_: Exception) {}
                     ws = null
                     ServiceState.setConn(Conn.Disconnected)
+                    ServiceState.setAudioPcOn(false)
                     hideMediaNotification()
                 }
                 refreshNotification()
@@ -355,6 +357,11 @@ class SyncService : Service() {
                 registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.let(::sendBatteryStatus)
                 // Tell the PC what is playing here right now (reverse-control card).
                 PhoneMedia.pushNow()
+                // A live audio stream must re-announce its format after a reconnect
+                // (the PC dropped its buffer on disconnect).
+                if (ServiceState.audioLive.value) {
+                    sendJson(Protocol.audioCfg(com.zerosynk.app.audio.AudioStreamService.SAMPLE_RATE))
+                }
             }
 
             override fun onMessage(webSocket: WebSocket, text: String) {
@@ -368,6 +375,7 @@ class SyncService : Service() {
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
                 ws = null
                 ServiceState.setConn(Conn.Disconnected)
+                ServiceState.setAudioPcOn(false)
                 com.zerosynk.app.send.ClipWidget.refresh(this@SyncService)
                 refreshNotification()
                 scheduleReconnect()
@@ -376,6 +384,7 @@ class SyncService : Service() {
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 ws = null
                 ServiceState.setConn(Conn.Disconnected)
+                ServiceState.setAudioPcOn(false)
                 com.zerosynk.app.send.ClipWidget.refresh(this@SyncService)
                 refreshNotification()
                 scheduleReconnect()
@@ -554,6 +563,11 @@ class SyncService : Service() {
             "pong" -> {
                 val sent = pingSentAt
                 if (sent > 0) ServiceState.setPing(android.os.SystemClock.elapsedRealtime() - sent)
+            }
+            "audioState" -> {
+                // PC says whether it is playing our sound (drives the capture loop
+                // and the phone's self-mute in AudioStreamService).
+                ServiceState.setAudioPcOn(msg.state == "play")
             }
         }
     }
@@ -1246,6 +1260,16 @@ class SyncService : Service() {
         }
     }
 
+    /** Sends one raw PCM16 chunk as a binary WebSocket frame (audio streaming). */
+    private fun sendAudio(bytes: ByteArray, len: Int): Boolean {
+        val socket = ws ?: return false
+        return try {
+            socket.send(bytes.toByteString(0, len))
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     // ---- helpers ----
 
     private fun notifyFiles(text: String, openUri: Uri? = null) {
@@ -1340,6 +1364,10 @@ class SyncService : Service() {
         fun isConnected(): Boolean = instance?.ws != null
 
         fun sendJson(msg: WsMessage): Boolean = instance?.sendJson(msg) ?: false
+
+        /** PCM16 chunk → binary WebSocket frame (phone sound → PC). */
+        fun sendAudio(bytes: ByteArray, len: Int): Boolean =
+            instance?.sendAudio(bytes, len) ?: false
 
         /** Starts a download of an arbitrary PC file (file manager, p. 12). */
         fun requestPathDownload(context: Context, path: String, name: String) {

@@ -36,8 +36,12 @@ async function main() {
   ok("pair wrong PIN rejected", badPair.ok === false, JSON.stringify(badPair));
 
   // 3. pair with correct PIN (read from PC settings)
-  const token = readFileSync(settingsPath, "utf8") ? JSON.parse(readFileSync(settingsPath, "utf8")).token : null;
+  const pcSettings = readFileSync(settingsPath, "utf8") ? JSON.parse(readFileSync(settingsPath, "utf8")) : {};
+  const token = pcSettings.token;
   ok("settings token readable", typeof token === "string" && token.length >= 32);
+  // Optional session password (checked on every request + the WS handshake when set).
+  const pw = typeof pcSettings.transferPassword === "string" ? pcSettings.transferPassword : "";
+  const withPw = (url) => pw ? `${url}${url.includes("?") ? "&" : "?"}pw=${encodeURIComponent(pw)}` : url;
 
   // 4. WS connect with bad token -> should fail
   let badWs = false;
@@ -49,7 +53,7 @@ async function main() {
   ok("ws bad token rejected", badWs);
 
   // 5. WS connect with good token
-  const ws = new WebSocket(`ws://${host}:${port}/ws?token=${token}`);
+  const ws = new WebSocket(withPw(`ws://${host}:${port}/ws?token=${token}`));
   const inbox = [];
   ws.onmessage = (ev) => { try { inbox.push(JSON.parse(ev.data)); } catch { inbox.push({ raw: ev.data }); } };
   await new Promise((res, rej) => { ws.onopen = res; ws.onerror = () => rej(new Error("ws error")); });
@@ -75,7 +79,7 @@ async function main() {
   const tmpFile = join(process.env.TEMP || process.env.TMP || ".", "phone-sim-test.txt");
   const content = "test file from phone " + Date.now();
   writeFileSync(tmpFile, content);
-  const up = await (await fetch(`${base}/api/upload?token=${token}&name=sim-upload.txt`, {
+  const up = await (await fetch(withPw(`${base}/api/upload?token=${token}&name=sim-upload.txt`), {
     method: "POST", body: content,
   })).json();
   ok("file upload accepted", up.ok === true && up.size === content.length, JSON.stringify(up));
@@ -133,7 +137,7 @@ async function main() {
   // 11. PC -> phone clipboard arrives on ws (we can't force PC clipboard headlessly here,
   //     covered by manual step; instead verify file-offer + download roundtrip:)
   // stage an offer from PC side by asking server via outbox — simulate by direct GET of unknown id
-  const missing = await fetch(`${base}/api/file/nonexistent?token=${token}`);
+  const missing = await fetch(withPw(`${base}/api/file/nonexistent?token=${token}`));
   ok("file download unknown id -> 404", missing.status === 404, `status=${missing.status}`);
 
   // 12. wrong token download rejected
@@ -155,7 +159,7 @@ async function main() {
     ok("fileOffer received over ws", !!offer, JSON.stringify(inbox.slice(before)));
 
     if (offer) {
-      const dl = await fetch(`${base}/api/file/${offer.fileId}?token=${token}`);
+      const dl = await fetch(withPw(`${base}/api/file/${offer.fileId}?token=${token}`));
       const dlText = await dl.text();
       ok("offer download ok", dl.status === 200 && dlText === offerContent, `status=${dl.status}`);
       ok("offer metadata matches", offer.fileName === "offer-src.txt" && offer.fileSize === offerContent.length,

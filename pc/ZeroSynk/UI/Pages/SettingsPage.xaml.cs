@@ -20,6 +20,76 @@ public partial class SettingsPage : System.Windows.Controls.UserControl
         _loading = false;
     }
 
+    // ---- Apple-style navigation: home category list ↔ sub-screens ----
+
+    private void OnCategory(object sender, RoutedEventArgs e)
+    {
+        if (sender is CategoryRow row) ShowPanel(row.Tag as string ?? "");
+    }
+
+    private void OnBack(object sender, RoutedEventArgs e) => ShowPanel("");
+
+    private void ShowPanel(string id)
+    {
+        HomePanel.Visibility = id.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        PanelConnect.Visibility = id == "connect" ? Visibility.Visible : Visibility.Collapsed;
+        PanelBuffer.Visibility = id == "buffer" ? Visibility.Visible : Visibility.Collapsed;
+        PanelFiles.Visibility = id == "files" ? Visibility.Visible : Visibility.Collapsed;
+        PanelNotifs.Visibility = id == "notifs" ? Visibility.Visible : Visibility.Collapsed;
+        PanelMedia.Visibility = id == "media" ? Visibility.Visible : Visibility.Collapsed;
+        PanelSound.Visibility = id == "sound" ? Visibility.Visible : Visibility.Collapsed;
+        PanelSystem.Visibility = id == "system" ? Visibility.Visible : Visibility.Collapsed;
+        PanelDesign.Visibility = id == "design" ? Visibility.Visible : Visibility.Collapsed;
+        PanelAbout.Visibility = id == "about" ? Visibility.Visible : Visibility.Collapsed;
+        RootScroll.ScrollToTop();
+        if (id == "notifs") UpdateNotifAccessHint();
+    }
+
+    /// <summary>Refreshes the Windows-notification-access status line (sub-screen «Уведомления»).</summary>
+    private void UpdateNotifAccessHint()
+    {
+        if (_controller.WinNotif.HasAccess)
+        {
+            NotifAccessHint.Text = "Доступ получен ✓ — уведомления Windows приходят на телефон.";
+            NotifAccessHint.Foreground = (System.Windows.Media.Brush)FindResource("GreenBrush");
+            WinAccessBtn.Content = "Проверить доступ";
+        }
+        else
+        {
+            NotifAccessHint.Text = "Один раз разрешите системе доступ — и уведомления Windows начнут приходить на телефон.";
+            NotifAccessHint.Foreground = (System.Windows.Media.Brush)FindResource("TextTertiary");
+            WinAccessBtn.Content = "Разрешить доступ";
+        }
+    }
+
+    /// <summary>Asks Windows for notification-listener access and starts mirroring when granted.</summary>
+    private async void OnRequestWinAccess(object sender, RoutedEventArgs e)
+    {
+        var granted = await _controller.WinNotif.RequestAccessAsync();
+        if (granted)
+        {
+            _ = _controller.WinNotif.StartAsync();
+            UpdateNotifAccessHint();
+        }
+        else
+        {
+            NotifAccessHint.Text = "Система не выдала доступ. Разрешите его в «Параметры → Конфиденциальность " +
+                "и безопасность → Уведомления» для ZeroSynk и повторите попытку.";
+            NotifAccessHint.Foreground = (System.Windows.Media.Brush)FindResource("OrangeBrush");
+        }
+    }
+
+    /// <summary>«Звук телефона на ПК» — SaveSettings() broadcasts the new audioState to the phone.</summary>
+    private void OnAudioToggle(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        App.Settings.AudioFromPhone = RowAudioFromPhone.IsOn;
+        _controller.SaveSettings();
+        AudioStatusHint.Text = RowAudioFromPhone.IsOn
+            ? "Включено: телефон начнёт передавать звук, как только включит его у себя в настройках."
+            : "Выключено: звук телефона воспроизводится только на самом телефоне.";
+    }
+
     private void LoadFromSettings()
     {
         var s = App.Settings;
@@ -39,6 +109,11 @@ public partial class SettingsPage : System.Windows.Controls.UserControl
         RowMirrorPhone.IsOn = s.MirrorPhoneNotifs;
         RowMirrorWin.IsOn = s.MirrorWinNotifs;
         RowNotifications.IsOn = s.ShowNotifications;
+        RowAudioFromPhone.IsOn = s.AudioFromPhone;
+        AudioStatusHint.Text = s.AudioFromPhone
+            ? "Включено: телефон начнёт передавать звук, как только включит его у себя в настройках."
+            : "Выключено: звук телефона воспроизводится только на самом телефоне.";
+        UpdateNotifAccessHint();
         FolderBox.Text = s.SaveFolder;
         PortBox.Text = s.Port.ToString();
         // Password lives in the masked PasswordBox; the plain TextBox mirrors it only while visible.
@@ -71,7 +146,7 @@ public partial class SettingsPage : System.Windows.Controls.UserControl
         if (!DesignZero.IsChecked.GetValueOrDefault() && !DesignOnyx.IsChecked.GetValueOrDefault() && !DesignEclipx.IsChecked.GetValueOrDefault())
             DesignZero.IsChecked = true;
 
-        AboutTitle.Text = $"{DesignService.Current} 1.7.0";
+        AboutTitle.Text = $"{DesignService.Current} 1.8.0";
     }
 
     private void OnToggle(object sender, RoutedEventArgs e)
@@ -123,25 +198,27 @@ public partial class SettingsPage : System.Windows.Controls.UserControl
 
         if (s.MirrorWinNotifs && s.SyncEnabled)
         {
-            // Request access (shows system dialog if available; otherwise shows message)
+            // Request access (shows the system dialog the first time).
             var granted = await _controller.WinNotif.RequestAccessAsync();
             if (granted)
             {
                 _ = _controller.WinNotif.StartAsync();
-                PortHint.Text = "Доступ к уведомлениям Windows получен ✓";
+                UpdateNotifAccessHint();
             }
             else
             {
                 RowMirrorWin.IsOn = false;
                 s.MirrorWinNotifs = false;
                 _controller.SaveSettings();
-                PortHint.Text = "Зеркало уведомлений Windows → телефон пока недоступно в этой сборке. " +
-                    "Направление телефон → ПК работает полностью.";
+                NotifAccessHint.Text = "Система не выдала доступ. Разрешите его в «Параметры → Конфиденциальность " +
+                    "и безопасность → Уведомления» для ZeroSynk и повторите попытку.";
+                NotifAccessHint.Foreground = (System.Windows.Media.Brush)FindResource("OrangeBrush");
             }
         }
         else
         {
             _controller.WinNotif.Stop();
+            UpdateNotifAccessHint();
         }
     }
 
@@ -156,11 +233,11 @@ public partial class SettingsPage : System.Windows.Controls.UserControl
         // for simplicity: if turned off, closing exits; if turned on after boot-off, restart hint.
         if (!s.ShowTrayIcon)
         {
-            PortHint.Text = "Иконка в трее выключена: при закрытии окна приложение завершится.";
+            SystemHint.Text = "Иконка в трее выключена: при закрытии окна приложение завершится.";
         }
         else
         {
-            PortHint.Text = "Иконка в трее включится после перезапуска приложения.";
+            SystemHint.Text = "Иконка в трее включится после перезапуска приложения.";
         }
     }
 
@@ -243,7 +320,7 @@ public partial class SettingsPage : System.Windows.Controls.UserControl
         else App.Settings.Theme = "system";
         _controller.SaveSettings();
         ThemeManager.Apply(App.Settings.Theme);
-        PortHint.Text = App.Settings.Design == "zero"
+        DesignHint.Text = App.Settings.Design == "zero"
             ? "Тема применена."
             : "Тема сохранена — она применяется для дизайна Zero.";
     }
@@ -255,8 +332,8 @@ public partial class SettingsPage : System.Windows.Controls.UserControl
             : DesignOnyx.IsChecked == true ? "onyx"
             : "zero";
         _controller.SetDesign(design);
-        AboutTitle.Text = $"{DesignService.Current} 1.7.0";
-        PortHint.Text = "Дизайн применён — он обновился на ПК и на телефоне.";
+        AboutTitle.Text = $"{DesignService.Current} 1.8.0";
+        DesignHint.Text = "Дизайн применён — он обновился на ПК и на телефоне.";
     }
 
     private void OnCopyToken(object sender, RoutedEventArgs e)
@@ -333,7 +410,7 @@ public partial class SettingsPage : System.Windows.Controls.UserControl
                 DesignService.Current, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
         {
             _controller.RegeneratePairing();
-            PortHint.Text = "Коды подключения обновлены — на Главной появится новый QR.";
+            AboutHint.Text = "Коды подключения обновлены — на Главной появится новый QR.";
         }
     }
 }

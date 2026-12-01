@@ -77,6 +77,7 @@ public sealed class AppController : IAsyncDisposable
         _started = true;
 
         Server.Log += m => Log?.Invoke(m);
+        Server.Audio.Enabled = Settings.AudioFromPhone && Settings.SyncEnabled;
         Server.ProtocolWarning += warning => StatusChanged?.Invoke(warning);
         Server.ClientConnected += info =>
         {
@@ -658,7 +659,17 @@ public sealed class AppController : IAsyncDisposable
     {
         SettingsService.Save(Settings);
         AutostartService.SetEnabled(Settings.StartWithWindows);
+        ApplyAudioSetting();
         SettingsSaved?.Invoke();
+    }
+
+    /// <summary>Syncs the phone->PC audio bridge with the settings and tells the phone
+    /// whether it should mute its own speaker.</summary>
+    private void ApplyAudioSetting()
+    {
+        var on = Settings.AudioFromPhone && Settings.SyncEnabled;
+        Server.Audio.SetEnabled(on);
+        _ = Task.Run(async () => await Server.BroadcastStatusAsync(WsMessage.AudioState(on)));
     }
 
     /// <summary>Applies a design skin (from the settings UI or from the phone),
@@ -875,6 +886,7 @@ public sealed class AppController : IAsyncDisposable
         Settings.SyncEnabled = enabled;
         SettingsService.Save(Settings);
         Server.IsPaused = !enabled;
+        ApplyAudioSetting();
 
         if (enabled)
         {

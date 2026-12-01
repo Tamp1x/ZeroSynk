@@ -55,7 +55,7 @@ class Prefs private constructor(context: Context) {
         set(v) { sp.edit().putBoolean("syncEnabled", v).apply() }
 
     var syncNotifs: Boolean
-        get() = sp.getBoolean("syncNotifs", false)
+        get() = sp.getBoolean("syncNotifs", true)
         set(v) { sp.edit().putBoolean("syncNotifs", v).apply() }
 
     var mediaControls: Boolean
@@ -63,8 +63,18 @@ class Prefs private constructor(context: Context) {
         set(v) { sp.edit().putBoolean("mediaControls", v).apply() }
 
     var mirrorWinNotifs: Boolean
-        get() = sp.getBoolean("mirrorWinNotifs", false)
+        get() = sp.getBoolean("mirrorWinNotifs", true)
         set(v) { sp.edit().putBoolean("mirrorWinNotifs", v).apply() }
+
+    /** Stream the phone's sound to the PC instead of the phone's own speaker. */
+    var audioToPc: Boolean
+        get() = sp.getBoolean("audioToPc", true)
+        set(v) { sp.edit().putBoolean("audioToPc", v).apply() }
+
+    /** Mute the phone's own output while the PC is playing the stream. */
+    var audioMutePhone: Boolean
+        get() = sp.getBoolean("audioMutePhone", true)
+        set(v) { sp.edit().putBoolean("audioMutePhone", v).apply() }
 
     /** Notification filter mode (p. 22): all | important | block (blacklist) | allow (whitelist). */
     var notifMode: String

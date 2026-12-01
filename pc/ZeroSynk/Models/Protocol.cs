@@ -69,6 +69,10 @@ public sealed class WsMessage
     // media: album art as base64 (raw thumbnail bytes, sent on track change only)
     [JsonPropertyName("cover")] public string? Cover { get; set; }
 
+    // audio streaming (phone -> PC): PCM16 mono config announced before binary frames
+    // (nullable so it is omitted from every other message on the wire)
+    [JsonPropertyName("sampleRate")] public int? SampleRate { get; set; }
+
     // notification mirroring
     [JsonPropertyName("key")] public string? Key { get; set; }
     [JsonPropertyName("pkg")] public string? Pkg { get; set; }
@@ -164,6 +168,14 @@ public sealed class WsMessage
         Type = "mediaControl",
         Action = action,
         Position = position,
+        Ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+    };
+
+    /// <summary>Whether the PC is currently playing the phone's sound (phone mutes itself).</summary>
+    public static WsMessage AudioState(bool playing) => new()
+    {
+        Type = "audioState",
+        State = playing ? "play" : "stop",
         Ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
     };
 

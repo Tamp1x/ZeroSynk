@@ -52,6 +52,24 @@ object ServiceState {
     private val _notifRev = MutableStateFlow(0)
     val notifRev: StateFlow<Int> = _notifRev
 
+    // ---- phone sound -> PC streaming ----
+
+    /** True while the PC is playing the phone's sound (pushed as "audioState"). */
+    private val _audioPcOn = MutableStateFlow(false)
+    val audioPcOn: StateFlow<Boolean> = _audioPcOn
+
+    /** True while this phone is actually capturing/streaming audio. */
+    private val _audioLive = MutableStateFlow(false)
+    val audioLive: StateFlow<Boolean> = _audioLive
+
+    fun setAudioPcOn(on: Boolean) {
+        _audioPcOn.value = on
+    }
+
+    fun setAudioLive(on: Boolean) {
+        _audioLive.value = on
+    }
+
     fun bumpNotifRevision() {
         _notifRev.value++
     }

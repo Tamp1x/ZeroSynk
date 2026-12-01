@@ -1,6 +1,6 @@
 ﻿# ZeroSynk
 
-Sync clipboard, files, notifications, and media between a Windows PC and an Android phone over your local network. No cloud involved: the phone is the client (WebSocket/HTTP), the PC runs the server on port **8765**. Dark Apple-style UI, fully localized in Russian.
+Sync clipboard, files, notifications, media, and **the phone's sound** between a Windows PC and an Android phone over your local network. No cloud involved: the phone is the client (WebSocket/HTTP), the PC runs the server on port **8765**. Dark Apple-style UI, fully localized in Russian.
 
 ## Features
 
@@ -13,10 +13,12 @@ Sync clipboard, files, notifications, and media between a Windows PC and an Andr
 - **Clipboard** — text from the phone lands in the Windows clipboard
 - **Files and photos** — share from any app; multi-select from the gallery is supported (sent as a single batch so auto-cleanup never deletes neighboring files)
 - **Notifications** — phone notifications are mirrored to the PC with inline replies (RemoteInput)
+- **Sound → PC** — the phone's music, video and app sounds play on the PC's speakers/headphones instead of the phone's (Android 10+; one system consent dialog per enable, then the projection is held by a foreground service). PCM16 mono @ 48 kHz over binary WebSocket frames; the phone can mute its own output while streaming (own toggle, on by default)
 - **Media** — control the PC's playback from the phone (play/pause, next/prev, ±10 s seek)
 - **Reverse media control** — the phone's own player shows up as a card on the PC's home screen ("Playing on phone": cover, progress, seek, ±10 s, volume, stop, open track folder) and is controllable from there; needs notification access (same permission as mirroring)
 
 ### Common
+- **Apple-style settings** on both platforms — a home list of labelled categories (icon + label → chevron) opens a sub-screen with the toggles themselves (Подключение, Управление буфером, Файлы, Уведомления, Медиа, Звук на ПК, Система, Оформление, О приложении)
 - **Pairing via QR / PIN** — one-click setup, token stored locally
 - **Custom dark tray** — OwnerDraw menu matching the app theme
 - **Floating pill-dock** navigation on Android
@@ -58,7 +60,7 @@ cd android
 .\gradlew assembleRelease --no-daemon
 # APK: android\app\build\outputs\apk\release\app-release.apk
 # Copy versioned release APK beside the previous releases:
-Copy-Item app\build\outputs\apk\release\app-release.apk ..\ZeroSynk-1.7.0.apk
+Copy-Item app\build\outputs\apk\release\app-release.apk ..\ZeroSynk-1.8.0.apk
 ```
 
 Release signing reads `android/keystore.properties` + `android/keystore/` (deliberately not in git). Without them the build falls back to the debug signature.
@@ -97,9 +99,12 @@ Expected result: `18 passed, 0 failed`.
 
 Media messages are bidirectional: `media` carries `state`, `title`, `artist`, `app`, `position`/`duration` (seconds) and `cover` (base64 album art, sent only on track change — the server re-attaches the cached cover for clients joining mid-track); the phone tags its own now-playing with `origin: "phone"`. `mediaControl` carries `action` (`play`/`pause`/`toggle`/`next`/`prev`/`stop`/`seek`/`seekBack`/`seekFwd`/`volUp`/`volDown`/`openFolder`) plus `position` for absolute seeks, in both directions.
 
+Audio streaming (phone → PC) rides the same socket as **binary frames**: the phone first sends `audioCfg` with `sampleRate` (the PCM16 mono format it will use), then raw PCM16 chunks as WebSocket binary messages; the PC branches on `WebSocketMessageType.Binary` and feeds a `BufferedWaveProvider` (late chunks are dropped so playback never drifts). The PC answers with `audioState` (`state: "play" | "stop"`) after `welcome` and whenever the "звук телефона на ПК" setting changes — that message is what tells the phone whether to capture and self-mute.
+
 ## Known limitations
 
-- PC → phone notification mirroring is a **stub** (WinRT `UserNotificationListener` isn't projected without CsWinRT)
+- PC → phone notification mirroring needs a one-time Windows permission ("Разрешить доступ" in Настройки → Уведомления); without it the toggle turns itself back off
+- Sound → PC needs Android 10+ and Android's screen-capture-style consent dialog every time it is re-enabled; the phone's self-mute may be ignored by some OEM skins
 - No "favorite/like" in the media player: Windows SMTC exposes no such API
 - Reverse media control (phone → PC card) relies on notification access; players that don't publish a MediaSession won't show up
 - Windows 11 Explorer integration uses a per-user COM IExplorerCommand handler for the modern context menu; the classic menu entry remains available too
@@ -109,6 +114,7 @@ Media messages are bidirectional: `media` carries `state`, `title`, `artist`, `a
 
 | Version | Highlights |
 |---|---|
+| 1.8.0 | Phone sound → PC (MediaProjection capture, PCM16 over WS), working notifications both ways with surfaced permissions, Apple-style settings categories on Android and PC |
 | 1.7.0 | Password fields hidden as dots with an eye toggle on phone and PC |
 | 1.6.0 | Android history, widget, Quick Settings tile, screenshot sync, English locale, APK updater; Windows 11 modern context menu |
 | 1.5.0 | Rounded QR-code corners in the Windows app |
